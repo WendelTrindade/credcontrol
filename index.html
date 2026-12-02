@@ -652,6 +652,12 @@
                 </div>
                 <p class="text-[11px] text-slate-500">Atenção: a planilha CSV sai <strong>sem proteção</strong> (qualquer um que abrir o arquivo lê os dados).</p>
                 <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <div class="text-xs font-bold text-slate-700">Importar planilha exportada (CSV)</div>
+                    <p class="text-[11px] text-slate-500">Escolha a planilha baixada em "Exportar planilha (CSV)". Os devedores e empréstimos dela são <strong>somados</strong> aos atuais; o que já existir igual é pulado. A planilha não traz acordos nem fotos (para isso use o backup protegido).</p>
+                    <input type="file" id="csv-file" accept=".csv,text/csv" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-2 file:rounded-xl file:border-0 file:bg-slate-100 file:text-slate-700 file:font-semibold">
+                    <button onclick="importCSV()" id="csv-btn" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"><i data-lucide="upload" class="w-4 h-4"></i> Importar planilha</button>
+                </div>
+                <div class="pt-3 border-t border-slate-100 space-y-2">
                     <div class="text-xs font-bold text-rose-700">Apagar todos os dados</div>
                     <p class="text-[11px] text-slate-500">Apaga devedores, empréstimos e acordos de todos os aparelhos. Para confirmar, digite APAGAR.</p>
                     <div class="flex gap-2">
@@ -2197,9 +2203,12 @@
                     guaranteeTypeLabel = map[g.type] || g.type;
                     const parts = [];
                     if (g.chequeBank) parts.push(`Banco: ${g.chequeBank}`);
+                    if (g.chequeAgencyAccount) parts.push(`Ag/Conta: ${g.chequeAgencyAccount}`);
                     if (g.chequeNumber) parts.push(`Cheque: ${g.chequeNumber}`);
+                    if (g.chequeValue) parts.push(`Valor cheque: ${Number(g.chequeValue).toFixed(2).replace('.', ',')}`);
                     if (g.chequeDepositDate) parts.push(`Bom para: ${formatDateBR(g.chequeDepositDate)}`);
                     if (g.promissoriaNumber) parts.push(`NP: ${g.promissoriaNumber}`);
+                    if (g.promissoriaDueDate) parts.push(`Venc NP: ${formatDateBR(g.promissoriaDueDate)}`);
                     if (g.promissoriaGuarantor) parts.push(`Avalista: ${g.promissoriaGuarantor}`);
                     if (g.notes) parts.push(g.notes);
                     guaranteeDetails = parts.join(' | ');
@@ -4298,6 +4307,158 @@
             renderPwRules('signup');
             renderPwRules('cp');
             document.getElementById('login-email').focus();
+        }
+
+        // ---------- importar a planilha exportada (CSV) ----------
+        function parseCSVText(text) {
+            text = text.replace(/^﻿/, '');
+            const firstLine = text.split(/\r?\n/)[0] || '';
+            const sep = (firstLine.split(';').length >= firstLine.split(',').length) ? ';' : ',';
+            const rows = [];
+            let row = [], field = '', inQ = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (inQ) {
+                    if (c === '"') {
+                        if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+                    } else field += c;
+                } else if (c === '"') inQ = true;
+                else if (c === sep) { row.push(field); field = ''; }
+                else if (c === '\n' || c === '\r') {
+                    if (c === '\r' && text[i + 1] === '\n') i++;
+                    row.push(field); field = '';
+                    if (row.some(v => v.trim() !== '')) rows.push(row);
+                    row = [];
+                } else field += c;
+            }
+            row.push(field);
+            if (row.some(v => v.trim() !== '')) rows.push(row);
+            return rows;
+        }
+        function normKey(s) {
+            return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\(r\$\)/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+        function parseMoneyBR(v) {
+            let s = String(v || '').replace(/R\$/gi, '').replace(/\s/g, '');
+            if (!s) return 0;
+            if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+        }
+        function parseDateBR(v) {
+            const s = String(v || '').trim();
+            let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+            if (m) {
+                const y = m[3].length === 2 ? '20' + m[3] : m[3];
+                return `${y}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+            }
+            m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            return m ? `${m[1]}-${m[2]}-${m[3]}` : '';
+        }
+        function guaranteeFromCSV(typeLabel, details) {
+            const t = normKey(typeLabel);
+            let type = null;
+            if (t.includes('cheque') && t.includes('promissoria')) type = 'ambos';
+            else if (t.includes('cheque')) type = 'cheque';
+            else if (t.includes('promissoria')) type = 'promissoria';
+            else if (t && !t.includes('sem garantia')) type = 'outro';
+            if (!type) return null;
+            const g = { type, chequeBank: '', chequeAgencyAccount: '', chequeNumber: '', chequeValue: 0, chequeDepositDate: '', promissoriaNumber: '', promissoriaDueDate: '', promissoriaGuarantor: '', notes: '' };
+            const notes = [];
+            String(details || '').split('|').map(x => x.trim()).filter(Boolean).forEach(part => {
+                const i = part.indexOf(':');
+                const k = i > 0 ? normKey(part.slice(0, i)) : '';
+                const val = i > 0 ? part.slice(i + 1).trim() : part;
+                if (k === 'banco') g.chequeBank = val;
+                else if (k === 'cheque') g.chequeNumber = val;
+                else if (k === 'ag conta') g.chequeAgencyAccount = val;
+                else if (k === 'valor cheque') g.chequeValue = parseMoneyBR(val);
+                else if (k === 'venc np') g.promissoriaDueDate = parseDateBR(val);
+                else if (k === 'bom para') g.chequeDepositDate = parseDateBR(val);
+                else if (k === 'np') g.promissoriaNumber = val;
+                else if (k === 'avalista') g.promissoriaGuarantor = val;
+                else notes.push(part);
+            });
+            g.notes = notes.join(' | ');
+            return g;
+        }
+        async function importCSV() {
+            const input = document.getElementById('csv-file');
+            const file = input.files && input.files[0];
+            if (!file) { showToast('Escolha a planilha (arquivo .csv).'); return; }
+            try {
+                const rows = parseCSVText(await file.text());
+                if (rows.length < 2) throw new Error('A planilha está vazia.');
+                const head = rows[0].map(normKey);
+                const col = (...names) => {
+                    for (const n of names) { const i = head.indexOf(n); if (i !== -1) return i; }
+                    return -1;
+                };
+                const C = {
+                    nome: col('devedor', 'nome'), doc: col('cpf rg', 'cpf'), tel: col('telefone'), end: col('endereco'),
+                    data: col('data emprestimo'), venc: col('data vencimento', 'vencimento'),
+                    valor: col('valor emprestado'), juros: col('juros contratado', 'juros a pagar'),
+                    calcula: col('calcula atraso'), atraso: col('juros por atraso'), pago: col('juros ja pago'),
+                    garantia: col('tipo garantia'), detalhes: col('detalhes garantia'), status: col('status'), obs: col('observacoes')
+                };
+                if (C.nome === -1 || C.valor === -1) throw new Error('Esta planilha não parece ser a exportada pelo CredControl (faltam as colunas "Devedor" e "Valor Emprestado").');
+                const get = (r, i) => (i === -1 ? '' : String(r[i] || '').trim());
+
+                const newDebtors = [], newLoans = [];
+                let skipped = 0, seq = 0;
+                const baseId = Date.now();
+                const allDebtors = () => debtors.concat(newDebtors);
+                const findDebtor = (name, doc) => allDebtors().find(d =>
+                    normKey(d.name) === normKey(name) && (!doc || !d.doc || normKey(d.doc) === normKey(doc)));
+
+                rows.slice(1).forEach(r => {
+                    const name = get(r, C.nome);
+                    const principal = parseMoneyBR(get(r, C.valor));
+                    if (!name || name === 'Devedor Removido' || principal <= 0) { skipped++; return; }
+                    const doc = get(r, C.doc);
+                    let debtor = findDebtor(name, doc);
+                    if (!debtor) {
+                        debtor = { id: 'deb_' + (baseId + (seq++)), name, phone: get(r, C.tel), doc, address: get(r, C.end), defaultInterestRate: 0, referredBy: '', photo: '', notes: 'Importado da planilha' };
+                        newDebtors.push(debtor);
+                    }
+                    const interestAmount = parseMoneyBR(get(r, C.juros));
+                    if (newDebtors.includes(debtor) && !debtor.defaultInterestRate && principal > 0) debtor.defaultInterestRate = Math.round((interestAmount / principal) * 1000) / 10;
+                    const loanDate = parseDateBR(get(r, C.data)) || isoLocal(new Date());
+                    const dueDate = parseDateBR(get(r, C.venc)) || loanDate;
+                    const dup = loans.concat(newLoans).some(l => l.debtorId === debtor.id && l.loanDate === loanDate && l.dueDate === dueDate && Math.abs((parseFloat(l.principal) || 0) - principal) < 0.01);
+                    if (dup) { skipped++; return; }
+                    const lateFee = parseMoneyBR(get(r, C.atraso));
+                    const hasLate = normKey(get(r, C.calcula)) === 'sim' || lateFee > 0;
+                    const guarantee = guaranteeFromCSV(get(r, C.garantia), get(r, C.detalhes));
+                    const quitado = normKey(get(r, C.status)) === 'quitado';
+                    newLoans.push({
+                        id: 'loan_' + (baseId + (seq++)), debtorId: debtor.id, principal, loanDate, dueDate, interestAmount,
+                        hasLateFee: hasLate, lateMode: 'fixed', lateRate: 0, lateFeeAmount: lateFee,
+                        interestPaid: parseMoneyBR(get(r, C.pago)), manualStatus: quitado ? 'quitado' : 'auto',
+                        hasGuarantee: !!guarantee, guarantee, notes: get(r, C.obs)
+                    });
+                });
+
+                if (!newLoans.length) {
+                    showToast(skipped ? 'Nada novo para importar: tudo da planilha já está no sistema.' : 'Nenhum empréstimo encontrado na planilha.');
+                    return;
+                }
+                openConfirmModal(
+                    'Importar planilha',
+                    `Encontrei ${newLoans.length} empréstimo(s) novo(s) e ${newDebtors.length} devedor(es) novo(s)${skipped ? ` (${skipped} linha(s) puladas por já existirem ou estarem incompletas)` : ''}. Os juros por atraso entram como valor fixo, do jeito que estavam na planilha. Somar aos dados atuais?`,
+                    () => {
+                        debtors = newDebtors.concat(debtors);
+                        loans = newLoans.concat(loans);
+                        persistData();
+                        renderAll();
+                        input.value = '';
+                        showToast(`Importado: ${newLoans.length} empréstimo(s) e ${newDebtors.length} devedor(es).`);
+                    },
+                    'emerald'
+                );
+            } catch (e) {
+                showToast(e.message || 'Não foi possível ler a planilha.');
+            }
         }
 
         // Ícones embutidos (sem depender de sites de fora)
