@@ -404,7 +404,7 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Nº da Nota Promissória</label>
-                            <input type="text" id="np-tab-number" value="NP-01/2026" oninput="renderPromissoryTabPreview()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                            <input type="text" id="np-tab-number" value="" placeholder="NP-0001/2026" oninput="npTabAuto = false; renderPromissoryTabPreview()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Valor da Nota (R$) *</label>
@@ -415,7 +415,7 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Emissão</label>
-                            <input type="date" id="np-tab-issue-date" onchange="renderPromissoryTabPreview()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                            <input type="date" id="np-tab-issue-date" onchange="npTabIssueChanged()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Data de Vencimento *</label>
@@ -797,7 +797,7 @@
                         <div id="guarantee-promissoria-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/50 p-3 rounded-xl border border-amber-100">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nº Nota Promissória</label>
-                                <input type="text" id="promissoria-number" placeholder="Ex: NP-01/2026" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+                                <input type="text" id="promissoria-number" placeholder="Ex: NP-0001/2026" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Vencimento da Nota</label>
@@ -1019,8 +1019,8 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="pn-number" class="block text-xs font-semibold text-slate-700 mb-1">Número da nota</label>
-                            <input type="text" id="pn-number" oninput="pnRender()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                            <label for="pn-number" class="block text-xs font-semibold text-slate-700 mb-1">Número da nota <span class="font-normal text-slate-400">(automático)</span></label>
+                            <input type="text" id="pn-number" placeholder="NP-0001/2026" oninput="pnAuto = false; pnRender()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
                         </div>
                         <div>
                             <label for="pn-amount" class="block text-xs font-semibold text-slate-700 mb-1">Valor (R$)</label>
@@ -1028,7 +1028,7 @@
                         </div>
                         <div>
                             <label for="pn-issue-date" class="block text-xs font-semibold text-slate-700 mb-1">Data de emissão</label>
-                            <input type="date" id="pn-issue-date" oninput="pnRender()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                            <input type="date" id="pn-issue-date" oninput="pnIssueChanged()" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
                         </div>
                         <div>
                             <label for="pn-due-date" class="block text-xs font-semibold text-slate-700 mb-1">Data de vencimento</label>
@@ -3181,6 +3181,42 @@
         // =====================================================================
         let pnLoanId = null;      // empréstimo de onde a nota veio (ou null)
         let pnFromTab = false;    // aberta pela aba "Gerar Nota Promissória"
+        let pnAuto = true;        // número gerado automaticamente (muda junto com o ano da emissão)
+        let npTabAuto = true;     // idem, na aba
+
+        // Número da nota: NP-0001/2026 (sequência por ano de emissão)
+        function parseNpNumber(s) {
+            const m = String(s || '').trim().match(/^NP-(\d{1,6})\/(\d{4})$/i);
+            return m ? { seq: parseInt(m[1], 10), year: m[2] } : null;
+        }
+        function npYearOf(iso) {
+            return /^\d{4}-/.test(iso || '') ? iso.slice(0, 4) : String(new Date().getFullYear());
+        }
+        function nextNpNumber(year) {
+            let mx = ((creditorProfile.npSeq || {})[year]) || 0;
+            loans.forEach(l => {
+                const p = parseNpNumber(l.promissoryNote && l.promissoryNote.number);
+                if (p && p.year === year) mx = Math.max(mx, p.seq);
+            });
+            return `NP-${String(mx + 1).padStart(4, '0')}/${year}`;
+        }
+        function registerNpNumber(num) {
+            const p = parseNpNumber(num);
+            if (!p) return;
+            const seq = Object.assign({}, creditorProfile.npSeq || {});
+            if ((seq[p.year] || 0) < p.seq) {
+                seq[p.year] = p.seq;
+                creditorProfile.npSeq = seq;
+            }
+        }
+        function pnIssueChanged() {
+            if (pnAuto) document.getElementById('pn-number').value = nextNpNumber(npYearOf(document.getElementById('pn-issue-date').value));
+            pnRender();
+        }
+        function npTabIssueChanged() {
+            if (npTabAuto) document.getElementById('np-tab-number').value = nextNpNumber(npYearOf(document.getElementById('np-tab-issue-date').value));
+            renderPromissoryTabPreview();
+        }
 
         function dateLongBR(iso) {
             if (!iso) return '____ de ______________ de ______';
@@ -3271,7 +3307,7 @@
             const debtor = debtors.find(d => d.id === loan.debtorId) || {};
             const m = computeLoanMetrics(loan);
             return {
-                number: loan.guarantee?.promissoriaNumber || `NP-${loan.id.slice(-5).toUpperCase()}`,
+                number: nextNpNumber(npYearOf(loan.loanDate)),
                 amount: m.grandTotal.toFixed(2),
                 issueDate: loan.loanDate || isoLocal(new Date()),
                 dueDate: loan.guarantee?.promissoriaDueDate || loan.dueDate || '',
@@ -3330,6 +3366,7 @@
             pnLoanId = loanId;
             pnFromTab = false;
             const saved = loan.promissoryNote;
+            pnAuto = !saved;
             pnFill(saved ? Object.assign(promissoryDefaultsFromLoan(loan), saved) : promissoryDefaultsFromLoan(loan));
             const debtor = debtors.find(d => d.id === loan.debtorId);
             showPromissoryModal((saved ? 'Nota salva anteriormente — ' : 'Preenchida com os dados do empréstimo — ') + (debtor ? debtor.name : 'devedor'));
@@ -3340,6 +3377,7 @@
             const loanId = document.getElementById('np-tab-loan-select').value;
             pnLoanId = loanId || null;
             pnFromTab = true;
+            pnAuto = npTabAuto;
             const loan = pnLoanId ? loans.find(l => l.id === pnLoanId) : null;
             const base = loan ? Object.assign(promissoryDefaultsFromLoan(loan), loan.promissoryNote || {}) : {
                 city: creditorProfile.city || '', creditorName: creditorProfile.name || '', creditorDoc: creditorProfile.doc || '', note: '', guarantorDoc: ''
@@ -3362,7 +3400,10 @@
         function pnResetFromLoan() {
             const loan = pnLoanId ? loans.find(l => l.id === pnLoanId) : null;
             if (!loan) return;
+            const keepNumber = loan.promissoryNote && loan.promissoryNote.number;
             pnFill(promissoryDefaultsFromLoan(loan));
+            if (keepNumber) document.getElementById('pn-number').value = keepNumber;
+            pnAuto = !keepNumber;
             pnRender();
             showToast('Dados atuais do empréstimo carregados. Toque em Salvar para guardar.');
         }
@@ -3377,16 +3418,28 @@
             if (!n.dueDate) { showToast('Informe a data de vencimento.'); document.getElementById('pn-due-date').focus(); return; }
             if (!n.debtorName) { showToast('Informe o nome do devedor.'); document.getElementById('pn-debtor-name').focus(); return; }
             n.amount = (parseFloat(n.amount) || 0).toFixed(2);
+            if (!n.number) n.number = nextNpNumber(npYearOf(n.issueDate));
+            // número automático: se já foi usado por outra nota, passa para o próximo livre
+            const p = parseNpNumber(n.number);
+            const ownLoan = pnLoanId ? loans.find(l => l.id === pnLoanId) : null;
+            const ownNumber = ownLoan && ownLoan.promissoryNote ? ownLoan.promissoryNote.number : null;
+            if (p && pnAuto && n.number !== ownNumber) {
+                const usedByOther = loans.some(l => l.id !== pnLoanId && l.promissoryNote && l.promissoryNote.number === n.number);
+                const alreadyCounted = ((creditorProfile.npSeq || {})[p.year] || 0) >= p.seq;
+                if (usedByOther || alreadyCounted) {
+                    n.number = nextNpNumber(p.year);
+                    document.getElementById('pn-number').value = n.number;
+                }
+            }
             const html = buildPromissoryHtml(n);
 
             // imprime primeiro (o navegador só libera a janela de impressão logo após o toque)
             if (andPrint && !printPromissoryHtml(html)) return;
 
             const loan = pnLoanId ? loans.find(l => l.id === pnLoanId) : null;
-            if (loan) {
-                loan.promissoryNote = Object.assign({}, n, { savedAt: new Date().toISOString() });
-                persistData();
-            }
+            registerNpNumber(n.number);
+            if (loan) loan.promissoryNote = Object.assign({}, n, { savedAt: new Date().toISOString() });
+            persistData();
             if (pnFromTab) {
                 document.getElementById('np-tab-number').value = n.number;
                 document.getElementById('np-tab-amount').value = n.amount;
@@ -3397,12 +3450,13 @@
                 document.getElementById('np-tab-debtor-phone').value = n.debtorPhone;
                 document.getElementById('np-tab-debtor-address').value = n.debtorAddress;
                 document.getElementById('np-tab-guarantor').value = n.guarantor;
+                npTabAuto = false;
                 renderPromissoryTabPreview();
             }
             closePromissoryModal();
             showToast(loan
-                ? (andPrint ? 'Nota salva no empréstimo e enviada para impressão.' : 'Nota salva no empréstimo.')
-                : (andPrint ? 'Nota enviada para impressão.' : 'Nota atualizada.'));
+                ? (andPrint ? `Nota ${n.number} salva no empréstimo e enviada para impressão.` : `Nota ${n.number} salva no empréstimo.`)
+                : (andPrint ? `Nota ${n.number} enviada para impressão.` : `Nota ${n.number} salva.`));
         }
 
         // Aba: a pré-visualização usa o mesmo modelo da janela
@@ -3413,7 +3467,7 @@
             const loan = loanId ? loans.find(l => l.id === loanId) : null;
             const saved = loan && loan.promissoryNote ? loan.promissoryNote : {};
             area.innerHTML = buildPromissoryHtml({
-                number: document.getElementById('np-tab-number').value || 'NP-01',
+                number: document.getElementById('np-tab-number').value || nextNpNumber(npYearOf(document.getElementById('np-tab-issue-date').value)),
                 amount: document.getElementById('np-tab-amount').value,
                 issueDate: document.getElementById('np-tab-issue-date').value,
                 dueDate: document.getElementById('np-tab-due-date').value,
@@ -3455,7 +3509,8 @@
                 pixType: document.getElementById('creditor-pix-type').value,
                 pixKey: document.getElementById('creditor-pix-key').value.trim(),
                 pixHolder: document.getElementById('creditor-pix-holder').value.trim(),
-                bank: document.getElementById('creditor-bank').value.trim()
+                bank: document.getElementById('creditor-bank').value.trim(),
+                npSeq: creditorProfile.npSeq || {}
             };
             persistData();
             showToast('Suas informações e chave PIX foram salvas!');
@@ -3529,6 +3584,8 @@
             nextMonth.setDate(nextMonth.getDate() + 30);
             if (document.getElementById('np-tab-issue-date')) {
                 document.getElementById('np-tab-issue-date').value = todayISO;
+                npTabAuto = true;
+                document.getElementById('np-tab-number').value = nextNpNumber(npYearOf(todayISO));
                 document.getElementById('np-tab-due-date').value = isoLocal(nextMonth);
             }
         }
@@ -3547,6 +3604,9 @@
 
             debtorSelect.innerHTML = '<option value="">-- Digitar dados manualmente --</option>' +
                 debtors.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+            if (npTabAuto && document.getElementById('np-tab-number')) {
+                document.getElementById('np-tab-number').value = nextNpNumber(npYearOf(document.getElementById('np-tab-issue-date').value));
+            }
         }
 
         function loadLoanIntoPromissoryTab() {
@@ -3557,7 +3617,8 @@
             const debtor = debtors.find(d => d.id === loan.debtorId) || {};
             const m = computeLoanMetrics(loan);
 
-            document.getElementById('np-tab-number').value = loan.guarantee?.promissoriaNumber || `NP-${loan.id.slice(-5).toUpperCase()}`;
+            document.getElementById('np-tab-number').value = nextNpNumber(npYearOf(loan.loanDate));
+            npTabAuto = !(loan.promissoryNote && loan.promissoryNote.number);
             document.getElementById('np-tab-amount').value = m.grandTotal.toFixed(2);
             document.getElementById('np-tab-issue-date').value = loan.loanDate;
             document.getElementById('np-tab-due-date').value = loan.guarantee?.promissoriaDueDate || loan.dueDate;
