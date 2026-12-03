@@ -1099,9 +1099,12 @@
                 <button onclick="closeBillingModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <div class="p-6 space-y-4">
-                <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
                     <button type="button" id="billing-style-simple" onclick="switchBillingMessageStyle('simple')" class="flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition">
                         Mensagem Simples (Atraso / Vencimento)
+                    </button>
+                    <button type="button" id="billing-style-interest" onclick="switchBillingMessageStyle('interest')" class="flex-1 py-1.5 px-3 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Cobrar Só os Juros
                     </button>
                     <button type="button" id="billing-style-detailed" onclick="switchBillingMessageStyle('detailed')" class="flex-1 py-1.5 px-3 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition">
                         Demonstrativo Completo
@@ -3526,16 +3529,12 @@
 
         function switchBillingMessageStyle(style) {
             currentBillingStyle = style;
-            const btnSimple = document.getElementById('billing-style-simple');
-            const btnDetailed = document.getElementById('billing-style-detailed');
-
-            if (style === 'simple') {
-                btnSimple.className = 'flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition';
-                btnDetailed.className = 'flex-1 py-1.5 px-3 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
-            } else {
-                btnDetailed.className = 'flex-1 py-1.5 px-3 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition';
-                btnSimple.className = 'flex-1 py-1.5 px-3 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
-            }
+            ['simple', 'interest', 'detailed'].forEach(st => {
+                const b = document.getElementById('billing-style-' + st);
+                if (b) b.className = st === style
+                    ? 'flex-1 py-1.5 px-2 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-xs transition'
+                    : 'flex-1 py-1.5 px-2 text-xs font-medium rounded-lg text-slate-600 hover:text-slate-900 transition';
+            });
 
             const loan = loans.find(l => l.id === currentBillingLoanId);
             if (!loan) return;
@@ -3551,7 +3550,14 @@
                 : `\n_(Cadastre sua chave PIX na aba "Meus Dados / PIX" para incluí-la automaticamente aqui)_`;
 
             let msg = '';
-            if (style === 'simple') {
+            if (style === 'interest') {
+                const lines = [`• Juros contratados: ${formatBRL(loan.interestAmount)}`];
+                if (m.effectiveLateFee > 0) lines.push(`• Juros por atraso: ${formatBRL(m.effectiveLateFee)}`);
+                if (m.interestPaid > 0) lines.push(`• Juros já pago: ${formatBRL(m.interestPaid)}`);
+                lines.push(`• *Valor dos juros a pagar: ${formatBRL(m.interestPending)}*`);
+                lines.push(`• Vencimento: ${formatDateBR(loan.dueDate)}${m.daysOverdue > 0 ? ` (*${m.daysOverdue} dia(s) em atraso*)` : ''}`);
+                msg = `Olá, *${debtor.name}*!\n\nPassando para lembrar do pagamento dos *juros* do seu empréstimo ${fmtLoanNo(loan.number)}:\n${lines.join('\n')}\n${pixSimple}\n\nEste valor é *somente dos juros*. Por favor, envie o comprovante após pagar.`;
+            } else if (style === 'simple') {
                 const overdueLine = m.daysOverdue > 0
                     ? `• Dias em atraso: *${m.daysOverdue} dia(s)*`
                     : `• Situação: *Vence hoje / Em dia*`;
