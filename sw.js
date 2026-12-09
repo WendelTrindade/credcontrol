@@ -1,5 +1,5 @@
 // CredControl - funciona como aplicativo. Guarda só a tela do sistema (nunca os dados).
-const CACHE = 'credcontrol-v1';
+const CACHE = 'credcontrol-v1.9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
