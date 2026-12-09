@@ -2224,6 +2224,11 @@
                         if (last.prev[k] === undefined) delete loan[k]; else loan[k] = last.prev[k];
                     });
                     loan.history = loan.history.slice(0, -1);
+                    if (last.auto) {
+                        // renovação automática desfeita: tira também esse valor dos juros pagos, para não renovar de novo
+                        loan.interestPaid = Math.max(0, round2(last.prev.interestPaid - last.juros));
+                        if (loan.interestReceivedTotal != null) loan.interestReceivedTotal = Math.max(0, round2(loan.interestReceivedTotal - last.juros));
+                    }
                     persistData();
                     renderAll();
                     if (!document.getElementById('loan-details-modal').classList.contains('hidden')) openLoanDetailsModal(loanId);
@@ -2371,6 +2376,43 @@
                     </div>
                     ${e.notes ? `<div class="text-slate-500">${escapeHtml(e.notes)}</div>` : ''}
                 </div>`).join('')}</div>`;
+        }
+
+        // Juros do mês já quitados (lançados pela edição, importação ou antes desta versão):
+        // renova sozinho para o mesmo dia do mês seguinte, um mês para cada juros completo pago.
+        function autoRenewPaidLoans() {
+            let changed = false;
+            const today = isoLocal(new Date());
+            loans.forEach(loan => {
+                for (let i = 0; i < 24; i++) {
+                    if (loan.manualStatus === 'quitado' || !loan.dueDate) break;
+                    const m = computeLoanMetrics(loan);
+                    const paid = round2(loan.interestPaid);
+                    if (!(m.totalInterest > 0.009) || paid < m.totalInterest - 0.009) break;
+                    if (loan.interestReceivedTotal == null) loan.interestReceivedTotal = paid;
+                    if (!loan.dueDay) loan.dueDay = parseInt(loan.dueDate.split('-')[2], 10);
+                    const rate = loanRate(loan);
+                    if (!(parseFloat(loan.rate) > 0) && rate > 0) loan.rate = Math.round(rate * 100) / 100;
+                    const prev = { principal: loan.principal, interestAmount: loan.interestAmount, interestPaid: loan.interestPaid,
+                        dueDate: loan.dueDate, manualStatus: loan.manualStatus, rate: loan.rate, dueDay: loan.dueDay,
+                        originalPrincipal: loan.originalPrincipal, interestReceivedTotal: loan.interestReceivedTotal };
+                    const dueBefore = loan.dueDate;
+                    loan.dueDate = nextDueDate(loan.dueDate, loan.dueDay);
+                    loan.interestPaid = round2(paid - m.totalInterest);
+                    if (rate > 0) loan.interestAmount = round2(round2(loan.principal) * rate / 100);
+                    loan.history = (loan.history || []).concat([{
+                        id: 'rec_' + Date.now() + '_' + i, date: today, juros: round2(m.totalInterest), abat: 0,
+                        notes: 'Renovado automaticamente: juros do mês já estavam pagos.', auto: true,
+                        lateIncluded: loan.hasLateFee ? m.effectiveLateFee : 0,
+                        principalBefore: round2(loan.principal), principalAfter: round2(loan.principal),
+                        dueBefore, dueAfter: loan.dueDate, renewed: true, closed: false,
+                        nextInterest: round2(loan.interestAmount), prev, noTotal: true
+                    }]);
+                    changed = true;
+                }
+            });
+            if (changed) persistData();
+            return changed;
         }
 
         // =====================================================================
@@ -3011,6 +3053,7 @@
 
         function renderAll() {
             ensureLoanNumbers();
+            if (typeof autoRenewPaidLoans === 'function' && typeof session !== 'undefined' && session) autoRenewPaidLoans();
             if (typeof renderFunding === 'function' && currentMainTab === 'funding') renderFunding();
             updateKPIs();
             renderLoans();
