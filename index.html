@@ -27,6 +27,7 @@
             #toast { left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); }
         }
     </style>
+<style id="extra-css">.text-violet-700{color:rgb(109 40 217)}.hover\:bg-violet-100:hover{background-color:rgb(237 233 254)}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.border-violet-200{--tw-border-opacity:1;border-color:rgb(221 214 254/var(--tw-border-opacity,1))}.bg-emerald-50\/50{background-color:rgba(236,253,245,.5)}.bg-violet-50{--tw-bg-opacity:1;background-color:rgb(245 243 255/var(--tw-bg-opacity,1))}.bg-violet-50\/50{background-color:rgba(245,243,255,.5)}.bg-violet-600{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.text-violet-600{--tw-text-opacity:1;color:rgb(124 58 237/var(--tw-text-opacity,1))}.text-violet-800{--tw-text-opacity:1;color:rgb(91 33 182/var(--tw-text-opacity,1))}.hover\:bg-violet-700:hover{--tw-bg-opacity:1;background-color:rgb(109 40 217/var(--tw-bg-opacity,1))}</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen">
     <!-- ===================================================================== -->
@@ -92,7 +93,7 @@
                 <button type="button" onclick="showAuthView('login')" class="w-full text-xs font-semibold text-slate-600 hover:underline">Já tenho conta — entrar</button>
             </form>
 
-            <p class="text-center"><span class="inline-block px-2.5 py-1 text-[11px] font-bold text-slate-600 bg-slate-100 rounded-full">Versão 1.11 · 09/12/2026</span></p>
+            <p class="text-center"><span class="inline-block px-2.5 py-1 text-[11px] font-bold text-slate-600 bg-slate-100 rounded-full">Versão 1.12 · 22/12/2026</span></p>
             <button type="button" data-install-ui onclick="installApp()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl"><i data-lucide="smartphone" class="w-4 h-4"></i> Instalar como aplicativo</button>
             <p class="text-[11px] text-center text-slate-400 pt-2 border-t border-slate-100">Desenvolvido por <strong class="text-slate-500">Wendel Trindade</strong> · oficial.respostas@gmail.com</p>
         </div>
@@ -815,11 +816,11 @@
                 </div>
             </section>
 
-            <p class="text-xs text-center text-slate-400 py-2">CredControl <strong class="text-slate-500">versão 1.11 · 09/12/2026</strong> · Desenvolvido por <strong class="text-slate-500">Wendel Trindade</strong> · oficial.respostas@gmail.com</p>
+            <p class="text-xs text-center text-slate-400 py-2">CredControl <strong class="text-slate-500">versão 1.12 · 22/12/2026</strong> · Desenvolvido por <strong class="text-slate-500">Wendel Trindade</strong> · oficial.respostas@gmail.com</p>
         </div>
     </main>
 
-    <footer class="text-center text-[11px] text-slate-400 pb-6 px-4">CredControl versão 1.11 · 09/12/2026 · Desenvolvido por <strong class="text-slate-500">Wendel Trindade</strong> · oficial.respostas@gmail.com</footer>
+    <footer class="text-center text-[11px] text-slate-400 pb-6 px-4">CredControl versão 1.12 · 22/12/2026 · Desenvolvido por <strong class="text-slate-500">Wendel Trindade</strong> · oficial.respostas@gmail.com</footer>
     </div>
 
     <!-- ===================================================================== -->
@@ -1115,6 +1116,41 @@
     <!-- ===================================================================== -->
     <!-- MODAL 3: RECEBIMENTO (JUROS / ABATIMENTO / QUITAÇÃO) -->
     <!-- ===================================================================== -->
+    <div id="charge-modal" class="fixed inset-0 z-[55] hidden bg-slate-900/50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden my-auto">
+            <div class="px-5 py-4 bg-violet-50 border-b border-violet-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="phone-outgoing" class="w-5 h-5 text-violet-600"></i> Registrar cobrança</h3>
+                    <p id="charge-title" class="text-xs text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeChargeModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg shrink-0"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="submitCharge(event)" class="p-5 space-y-3">
+                <input type="hidden" id="charge-loan-id">
+                <p id="charge-info" class="text-xs text-slate-600"></p>
+                <div id="charge-prev"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="charge-at" class="block text-xs font-semibold text-slate-700 mb-1">Data e hora da cobrança</label>
+                        <input type="datetime-local" id="charge-at" required class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                    </div>
+                    <div>
+                        <label for="charge-how" class="block text-xs font-semibold text-slate-700 mb-1">Como cobrou</label>
+                        <select id="charge-how" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl">
+                            <option>Pessoalmente</option><option>Ligação</option><option>WhatsApp</option><option>Mensagem</option><option>Outro</option>
+                        </select>
+                    </div>
+                </div>
+                <textarea id="charge-notes" rows="2" placeholder="O que ele disse? (opcional) Ex.: prometeu pagar sexta" class="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl"></textarea>
+                <p class="text-[11px] text-slate-500">Fica só no sistema, nenhuma mensagem é enviada. Quando ele pagar, o pagamento entra no histórico com data e hora.</p>
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeChargeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 rounded-xl">Registrar cobrança</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="payment-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden my-auto">
             <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
@@ -2286,6 +2322,7 @@
             const newPrincipal = Math.max(0, round2(principal - abat));
             const renew = falta > 0.009 && juros >= falta - 0.009;
             const entry = {
+                at: new Date().toISOString(),
                 id: 'rec_' + Date.now(), date, juros, abat, notes: notes || '',
                 lateIncluded: renew && loan.hasLateFee ? m.effectiveLateFee : 0,
                 principalBefore: principal, principalAfter: newPrincipal,
@@ -2453,6 +2490,120 @@
                 'emerald'
             );
         }
+        // =====================================================================
+        // REGISTRO DE COBRANÇAS (só no sistema, não envia mensagem)
+        // =====================================================================
+        function fmtDateTimeBR(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (isNaN(d)) return '';
+            return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+        function localDateTimeValue(d) {
+            const p = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+        }
+        // Cobranças feitas depois do último pagamento (as que ainda "valem")
+        function openCharges(loan) {
+            const h = loan.history || [];
+            const last = h.length ? (h[h.length - 1].at || (h[h.length - 1].date + 'T23:59:59')) : '';
+            return (loan.charges || []).filter(c => !last || c.at > last);
+        }
+        function chargeBadgeHtml(loan, m) {
+            if (m.status === 'quitado') return '';
+            const list = openCharges(loan);
+            if (!list.length) return '';
+            const lastC = list[list.length - 1];
+            return `<div class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md bg-violet-50 border border-violet-200 text-[10px] font-semibold text-violet-800 whitespace-nowrap" title="Cobranças registradas desde o último pagamento">
+                <i data-lucide="phone-outgoing" class="w-3 h-3"></i> Cobrado ${list.length}x · ${fmtDateTimeBR(lastC.at)}</div>`;
+        }
+        function openChargeModal(loanId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            const debtor = debtors.find(d => d.id === loan.debtorId) || { name: 'Devedor' };
+            const m = computeLoanMetrics(loan);
+            document.getElementById('charge-loan-id').value = loan.id;
+            document.getElementById('charge-title').textContent = `${fmtLoanNo(loan.number)} · ${debtor.name}`;
+            document.getElementById('charge-info').textContent = m.status === 'atrasado'
+                ? `Vencido desde ${formatDateBR(loan.dueDate)} (${m.daysOverdue} dia(s)). Falta de juros: ${formatBRL(m.interestPending)}.`
+                : `Vencimento ${formatDateBR(loan.dueDate)}. Falta de juros: ${formatBRL(m.interestPending)}.`;
+            document.getElementById('charge-at').value = localDateTimeValue(new Date());
+            document.getElementById('charge-how').value = 'Pessoalmente';
+            document.getElementById('charge-notes').value = '';
+            const prev = openCharges(loan);
+            document.getElementById('charge-prev').innerHTML = prev.length
+                ? `<div class="text-[11px] text-violet-800 bg-violet-50 border border-violet-200 rounded-lg p-2">Já cobrado ${prev.length}x desde o último pagamento. Última: ${fmtDateTimeBR(prev[prev.length - 1].at)} (${escapeHtml(prev[prev.length - 1].how || '')}).</div>`
+                : '';
+            document.getElementById('charge-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeChargeModal() { document.getElementById('charge-modal').classList.add('hidden'); }
+        function submitCharge(event) {
+            event.preventDefault();
+            const loan = loans.find(l => l.id === document.getElementById('charge-loan-id').value);
+            if (!loan) return;
+            const v = document.getElementById('charge-at').value;
+            const at = v ? new Date(v) : new Date();
+            if (isNaN(at)) { showToast('Data e hora inválidas.'); return; }
+            const m = computeLoanMetrics(loan);
+            loan.charges = (loan.charges || []).concat([{
+                id: 'cob_' + Date.now(), at: at.toISOString(), how: document.getElementById('charge-how').value,
+                notes: document.getElementById('charge-notes').value.trim(),
+                dueDate: loan.dueDate, daysOverdue: m.daysOverdue, pending: m.interestPending
+            }]).sort((a, b) => a.at.localeCompare(b.at));
+            persistData();
+            closeChargeModal();
+            renderAll();
+            if (!document.getElementById('debtor-details-modal').classList.contains('hidden')) openDebtorDetailsModal(loan.debtorId);
+            showToast(`Cobrança registrada: ${fmtDateTimeBR(at.toISOString())}.`);
+        }
+        function deleteCharge(loanId, chargeId) {
+            const loan = loans.find(l => l.id === loanId);
+            if (!loan) return;
+            openConfirmModal('Apagar registro de cobrança', 'Apagar este registro de cobrança? O empréstimo não muda.', () => {
+                loan.charges = (loan.charges || []).filter(c => c.id !== chargeId);
+                persistData();
+                renderAll();
+                if (!document.getElementById('loan-details-modal').classList.contains('hidden')) openLoanDetailsModal(loanId);
+                if (!document.getElementById('debtor-details-modal').classList.contains('hidden')) openDebtorDetailsModal(loan.debtorId);
+                showToast('Registro apagado.');
+            });
+        }
+        // Linha do tempo: cobranças e pagamentos de um ou vários empréstimos
+        function chargeTimelineHtml(loanList, title) {
+            const ev = [];
+            loanList.forEach(l => {
+                (l.charges || []).forEach(c => ev.push({ t: c.at, kind: 'cob', l, c }));
+                (l.history || []).forEach(e => ev.push({ t: e.at || (e.date + 'T12:00:00'), kind: 'pag', l, e }));
+            });
+            ev.sort((a, b) => b.t.localeCompare(a.t));
+            const multi = loanList.length > 1;
+            const body = ev.length ? ev.slice(0, 60).map(x => {
+                const tag = multi ? `<span class="text-indigo-600 font-bold">${fmtLoanNo(x.l.number)}</span> · ` : '';
+                if (x.kind === 'cob') return `
+                    <div class="flex gap-2 items-start p-2.5 rounded-xl border border-violet-200 bg-violet-50/50 text-xs">
+                        <i data-lucide="phone-outgoing" class="w-4 h-4 text-violet-600 shrink-0 mt-0.5"></i>
+                        <div class="min-w-0 flex-1">
+                            <div>${tag}<strong class="text-violet-800">Cobrado</strong> em ${fmtDateTimeBR(x.c.at)}${x.c.how ? ` · ${escapeHtml(x.c.how)}` : ''}</div>
+                            <div class="text-slate-500">Venc. ${formatDateBR(x.c.dueDate)}${x.c.daysOverdue > 0 ? ` · ${x.c.daysOverdue}d de atraso` : ''} · faltava ${formatBRL(x.c.pending)} de juros</div>
+                            ${x.c.notes ? `<div class="text-slate-600 break-words">${escapeHtml(x.c.notes)}</div>` : ''}
+                        </div>
+                        <button onclick="deleteCharge('${x.l.id}','${x.c.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Apagar registro"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>`;
+                const e = x.e;
+                const what = e.closed ? 'Quitou' : e.renewed ? 'Pagou os juros (renovado)' : 'Pagou parte';
+                return `
+                    <div class="flex gap-2 items-start p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/50 text-xs">
+                        <i data-lucide="hand-coins" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                        <div class="min-w-0 flex-1">
+                            <div>${tag}<strong class="text-emerald-800">${what}</strong> em ${e.at ? fmtDateTimeBR(e.at) : formatDateBR(e.date)}</div>
+                            <div class="text-slate-500">Juros ${formatBRL(e.juros)}${e.abat > 0 ? ` · abatimento ${formatBRL(e.abat)}` : ''}${e.renewed ? ` · novo venc. ${formatDateBR(e.dueAfter)}` : ''}</div>
+                        </div>
+                    </div>`;
+            }).join('') : `<div class="text-xs text-slate-400 py-3 text-center bg-slate-50 rounded-xl">Nenhuma cobrança ou pagamento registrado.</div>`;
+            return `<div class="space-y-2"><h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">${title} (${ev.length})</h4>${body}</div>`;
+        }
+
         function loanHistoryHtml(loan) {
             const h = (loan.history || []).slice().reverse();
             const head = `
@@ -2464,7 +2615,7 @@
             return `<div class="space-y-2">${head}${h.map(e => `
                 <div class="p-3 rounded-xl border border-slate-200 text-xs space-y-1">
                     <div class="flex items-center justify-between gap-2">
-                        <strong class="text-slate-800">${formatDateBR(e.date)}</strong>
+                        <strong class="text-slate-800">${formatDateBR(e.date)}${e.at ? ` <span class="font-normal text-slate-400">· lançado ${fmtDateTimeBR(e.at)}</span>` : ''}</strong>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.closed ? 'bg-blue-100 text-blue-800' : e.renewed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${e.closed ? 'Quitado' : e.renewed ? 'Renovado' : 'Parcial'}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-x-3 text-slate-600">
@@ -2500,7 +2651,7 @@
                     loan.interestPaid = round2(paid - m.totalInterest);
                     if (rate > 0) loan.interestAmount = round2(round2(loan.principal) * rate / 100);
                     loan.history = (loan.history || []).concat([{
-                        id: 'rec_' + Date.now() + '_' + i, date: today, juros: round2(m.totalInterest), abat: 0,
+                        id: 'rec_' + Date.now() + '_' + i, at: new Date().toISOString(), date: today, juros: round2(m.totalInterest), abat: 0,
                         notes: 'Renovado automaticamente: juros do mês já estavam pagos.', auto: true,
                         lateIncluded: loan.hasLateFee ? m.effectiveLateFee : 0,
                         principalBefore: round2(loan.principal), principalAfter: round2(loan.principal),
@@ -2811,6 +2962,7 @@
 
                 ${loan.amortization > 0 ? `<div class="text-xs text-indigo-800 bg-indigo-50 p-3 rounded-xl border border-indigo-200"><strong>Combinado:</strong> abater ${formatBRL(loan.amortization)} do valor principal por mês, além dos juros.${loan.originalPrincipal ? ` Valor emprestado no início: ${formatBRL(loan.originalPrincipal)}.` : ''}</div>` : ''}
                 ${loanHistoryHtml(loan)}
+                ${chargeTimelineHtml([loan], "Cobranças e pagamentos")}
 
                 ${loan.notes ? `<div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"><strong>Observações do Empréstimo:</strong> ${escapeHtml(loan.notes)}</div>` : ''}
 
@@ -2917,6 +3069,8 @@
                     <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Empréstimos e Garantias deste Devedor (${debtorLoans.length})</h4>
                     <div class="space-y-2">${loansHtml}</div>
                 </div>
+
+                ${chargeTimelineHtml(debtorLoans, "Histórico de cobranças e pagamentos")}
 
                 ${debtorNotesSectionHtml(d, debtorLoans, preLoanId)}
             `;
@@ -3537,6 +3691,7 @@
             const open = m.status !== 'quitado';
             return [
                 ['openBillingModal', 'message-square-share', 'Cobrar', 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'],
+                open ? ['openChargeModal', 'phone-outgoing', 'Registrar cobrança', 'text-violet-700 bg-violet-50 hover:bg-violet-100'] : null,
                 open ? ['openPaymentModal', 'hand-coins', 'Receber', 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'] : null,
                 open ? ['markLoanAsPaid', 'check-circle-2', 'Quitar', 'text-blue-700 bg-blue-50 hover:bg-blue-100'] : null,
                 ['openAgreementModalForLoan', 'handshake', 'Acordo', 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'],
@@ -3563,6 +3718,7 @@
                     <td class="py-2.5 px-2 text-xs whitespace-nowrap">
                         ${dueChipHtml(loan, m)}
                         <div class="text-[11px] text-slate-400 mt-0.5">Emp. ${formatDateBR(loan.loanDate)}</div>
+                        ${chargeBadgeHtml(loan, m)}
                     </td>
                     <td class="py-2.5 px-2 text-right text-sm font-semibold text-slate-900 whitespace-nowrap">${formatBRL(loan.principal)}</td>
                     <td class="py-2.5 px-2 text-right text-xs whitespace-nowrap">
@@ -3575,7 +3731,7 @@
                     </td>
                     <td class="py-2.5 px-2 text-right text-sm font-bold text-slate-900 whitespace-nowrap">${formatBRL(m.remainingBalance)}</td>
                     <td class="py-2.5 px-2 text-center">${loanStatusBadge(m, false, loan)}</td>
-                    <td class="py-2.5 pl-2 pr-4"><div class="grid grid-cols-4 gap-1 w-max ml-auto">${actions}</div></td>
+                    <td class="py-2.5 pl-2 pr-4"><div class="grid grid-cols-5 gap-1 w-max ml-auto">${actions}</div></td>
                 </tr>
             `;
         }
@@ -3601,6 +3757,7 @@
                             <div class="text-[11px] font-bold text-indigo-600 whitespace-nowrap">${fmtLoanNo(loan.number)}</div>
                             <div class="font-semibold text-slate-900 text-sm truncate">${escapeHtml(debtor.name)}</div>
                             <div class="mt-1">${dueChipHtml(loan, m, true)}</div>
+                            ${chargeBadgeHtml(loan, m)}
                         </div>
                         <div class="text-right shrink-0">
                             <div class="font-bold text-slate-900 text-sm whitespace-nowrap">${formatBRL(m.remainingBalance)}</div>
@@ -3623,7 +3780,7 @@
                             <div><span class="text-slate-400 block">Falta juros</span><strong class="text-amber-600">${formatBRL(m.interestPending)}</strong></div>
                             <div><span class="text-slate-400 block">Total</span><strong class="text-slate-900">${formatBRL(m.grandTotal)}</strong></div>
                         </div>
-                        <div class="grid grid-cols-4 gap-1.5">${actions}</div>
+                        <div class="grid grid-cols-5 gap-1.5">${actions}</div>
                     </div>
                 </div>
             `;
@@ -6506,7 +6663,7 @@
         }
 
         // Ícones embutidos (sem depender de sites de fora)
-        const ICONS = {"alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "alert-triangle": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "calendar-check": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "check-circle": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "check-circle-2": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "download": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "file-badge": "<path d=\"M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.3\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"m7.69 16.479 1.29 4.88a.5.5 0 0 1-.698.591l-1.843-.849a1 1 0 0 0-.879.001l-1.846.85a.5.5 0 0 1-.692-.593l1.29-4.88\" /> <circle cx=\"6\" cy=\"14\" r=\"3\" />", "file-pen-line": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\" /> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\" /> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\" /> <path d=\"M8 18h1\" />", "file-signature": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\" /> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\" /> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\" /> <path d=\"M8 18h1\" />", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M8 13h2\" /> <path d=\"M14 13h2\" /> <path d=\"M8 17h2\" /> <path d=\"M14 17h2\" />", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "hand-coins": "<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /> <path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /> <path d=\"m2 16 6 6\" /> <circle cx=\"16\" cy=\"9\" r=\"2.9\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" />", "handshake": "<path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /> <path d=\"m21 3 1 11h-2\" /> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /> <path d=\"M3 4h8\" />", "hard-drive-download": "<path d=\"M10 18h.01\" /> <path d=\"M12 2v8\" /> <path d=\"m15 7-3 3-3-3\" /> <path d=\"M6 18h.01\" /> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" />", "id-card": "<path d=\"M13 19a4 4 0 00-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "landmark": "<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "message-square-share": "<path d=\"M12 3H4a2 2 0 0 0-2 2v16.286a.71.71 0 0 0 1.212.502l2.202-2.202A2 2 0 0 1 6.828 19H20a2 2 0 0 0 2-2v-4\" /> <path d=\"M16 3h6v6\" /> <path d=\"m16 9 6-6\" />", "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /> <path d=\"M2 6h4\" /> <path d=\"M2 10h4\" /> <path d=\"M2 14h4\" /> <path d=\"M2 18h4\" /> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "piggy-bank": "<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "qr-code": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> <path d=\"M21 21v.01\" /> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> <path d=\"M3 12h.01\" /> <path d=\"M12 3h.01\" /> <path d=\"M12 16v.01\" /> <path d=\"M16 12h1\" /> <path d=\"M21 12v.01\" /> <path d=\"M12 21v-1\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "scroll-text": "<path d=\"M15 12h-5\" /> <path d=\"M15 8h-5\" /> <path d=\"M19 17V5a2 2 0 0 0-2-2H4\" /> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "upload": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "user-check": "<path d=\"m16 11 2 2 4-4\" /> <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\" /> <line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\" /> <line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\" /> <path d=\"M16 10h.01\" /> <path d=\"M12 10h.01\" /> <path d=\"M8 10h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M8 18h.01\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "bell-ring": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M22 8c0-2.3-.8-4.3-2-6\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /> <path d=\"M4 2C2.8 3.7 2 5.7 2 8\" />", "calendar-clock": "<path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" />"};
+        const ICONS = {"alarm-clock": "<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />", "alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "alert-triangle": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "calendar-check": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />", "camera": "<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\" /> <circle cx=\"12\" cy=\"13\" r=\"3\" />", "check-circle": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "check-circle-2": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "chevron-down": "<path d=\"m6 9 6 6 6-6\" />", "circle-check-big": "<path d=\"M21.801 10A10 10 0 1 1 17 3.335\" /> <path d=\"m9 11 3 3L22 4\" />", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /> <path d=\"M3 5v14a9 3 0 0 0 18 0V5\" /> <path d=\"M3 12a9 3 0 0 0 18 0\" />", "download": "<path d=\"M12 15V3\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <path d=\"m7 10 5 5 5-5\" />", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "file-badge": "<path d=\"M13 22h5a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v3.3\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"m7.69 16.479 1.29 4.88a.5.5 0 0 1-.698.591l-1.843-.849a1 1 0 0 0-.879.001l-1.846.85a.5.5 0 0 1-.692-.593l1.29-4.88\" /> <circle cx=\"6\" cy=\"14\" r=\"3\" />", "file-pen-line": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\" /> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\" /> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\" /> <path d=\"M8 18h1\" />", "file-signature": "<path d=\"M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z\" /> <path d=\"M14.487 7.858A1 1 0 0 1 14 7V2\" /> <path d=\"M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516\" /> <path d=\"M8 18h1\" />", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\" /> <path d=\"M14 2v5a1 1 0 0 0 1 1h5\" /> <path d=\"M8 13h2\" /> <path d=\"M14 13h2\" /> <path d=\"M8 17h2\" /> <path d=\"M14 17h2\" />", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />", "hand-coins": "<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /> <path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /> <path d=\"m2 16 6 6\" /> <circle cx=\"16\" cy=\"9\" r=\"2.9\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" />", "handshake": "<path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /> <path d=\"m21 3 1 11h-2\" /> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /> <path d=\"M3 4h8\" />", "hard-drive-download": "<path d=\"M10 18h.01\" /> <path d=\"M12 2v8\" /> <path d=\"m15 7-3 3-3-3\" /> <path d=\"M6 18h.01\" /> <rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\" />", "id-card": "<path d=\"M13 19a4 4 0 00-8 0\" /> <path d=\"M16 10h2\" /> <path d=\"M16 14h2\" /> <circle cx=\"9\" cy=\"12\" r=\"3\" /> <rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "landmark": "<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "log-out": "<path d=\"m16 17 5-5-5-5\" /> <path d=\"M21 12H9\" /> <path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\" />", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />", "message-square-share": "<path d=\"M12 3H4a2 2 0 0 0-2 2v16.286a.71.71 0 0 0 1.212.502l2.202-2.202A2 2 0 0 1 6.828 19H20a2 2 0 0 0 2-2v-4\" /> <path d=\"M16 3h6v6\" /> <path d=\"m16 9 6-6\" />", "notebook-pen": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\" /> <path d=\"M2 6h4\" /> <path d=\"M2 10h4\" /> <path d=\"M2 14h4\" /> <path d=\"M2 18h4\" /> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "piggy-bank": "<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\" /> <path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\" /> <rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\" />", "qr-code": "<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\" /> <rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" /> <path d=\"M21 16h-3a2 2 0 0 0-2 2v3\" /> <path d=\"M21 21v.01\" /> <path d=\"M12 7v3a2 2 0 0 1-2 2H7\" /> <path d=\"M3 12h.01\" /> <path d=\"M12 3h.01\" /> <path d=\"M12 16v.01\" /> <path d=\"M16 12h1\" /> <path d=\"M21 12v.01\" /> <path d=\"M12 21v-1\" />", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" />", "scroll-text": "<path d=\"M15 12h-5\" /> <path d=\"M15 8h-5\" /> <path d=\"M19 17V5a2 2 0 0 0-2-2H4\" /> <path d=\"M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3\" />", "search": "<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />", "trash-2": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "upload": "<path d=\"M12 3v12\" /> <path d=\"m17 8-5-5-5 5\" /> <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" />", "user-check": "<path d=\"m16 11 2 2 4-4\" /> <path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "user-plus": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" /> <line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\" /> <line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\" />", "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /> <circle cx=\"9\" cy=\"7\" r=\"4\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "chevron-right": "<path d=\"m9 18 6-6-6-6\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "calculator": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /> <line x1=\"8\" x2=\"16\" y1=\"6\" y2=\"6\" /> <line x1=\"16\" x2=\"16\" y1=\"14\" y2=\"18\" /> <path d=\"M16 10h.01\" /> <path d=\"M12 10h.01\" /> <path d=\"M8 10h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M8 18h.01\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "bell-ring": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M22 8c0-2.3-.8-4.3-2-6\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" /> <path d=\"M4 2C2.8 3.7 2 5.7 2 8\" />", "calendar-clock": "<path d=\"M16 2v3\" /> <path d=\"M17 15.5v1.7l1 .625\" /> <path d=\"M21 8.936V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.935\" /> <path d=\"M3 9h9.873\" /> <path d=\"M8 2v3\" /> <circle cx=\"17\" cy=\"17\" r=\"5\" />", "phone-outgoing": "<path d=\"m16 8 6-6\" /> <path d=\"M22 8V2h-6\" /> <path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />"};
         window.lucide = {
             createIcons() {
                 document.querySelectorAll('i[data-lucide]').forEach(el => {
